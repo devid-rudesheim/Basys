@@ -24,8 +24,8 @@ Internal Representation and Key Implementation Points.
 	socket:		<Socket>	represent phisical connection to remote peer.
 "
 Class {
-	#name : #BasysConnection,
-	#superclass : #Object,
+	#name : 'BasysConnection',
+	#superclass : 'Object',
 	#instVars : [
 		'network',
 		'remotePeer',
@@ -36,10 +36,11 @@ Class {
 		'outputStream',
 		'isBusy'
 	],
-	#category : #Basys
+	#category : 'Basys',
+	#package : 'Basys'
 }
 
-{ #category : #'instance creation' }
+{ #category : 'instance creation' }
 BasysConnection class >> with: aBasysRemotePeer inside: aBasysNetwork [
 
 	^self new
@@ -47,23 +48,23 @@ BasysConnection class >> with: aBasysRemotePeer inside: aBasysNetwork [
 		remotePeer: aBasysRemotePeer
 ]
 
-{ #category : #controlling }
+{ #category : 'controlling' }
 BasysConnection >> beBusy [
 	isBusy := true
 ]
 
-{ #category : #controlling }
+{ #category : 'controlling' }
 BasysConnection >> beFree [
 	isBusy := false
 ]
 
-{ #category : #controlling }
+{ #category : 'controlling' }
 BasysConnection >> beOpened [
 	self isOpened ifFalse: [ self open ]
 
 ]
 
-{ #category : #controlling }
+{ #category : 'controlling' }
 BasysConnection >> close [
 	"The actual connection close is always performed from #incomingDataProcess.
 	When it detects the termination of incomping data loop (by any reason like error or debugger) 
@@ -74,25 +75,26 @@ BasysConnection >> close [
 	- the termination triggers the actual close (recursive call here) from the context of data process.	
 	And there are two cases where the actual close needs to be performed directly: 
 		- data process is not started yet
-		- data process is in very beggining step where it is not able to handle the termination"		
-	(incomingDataProcess notNil and: [ incomingDataProcess isActiveProcess not ]) ifTrue: [
-		"Here the close is performed from the outside of the connection (not under the data process)"	
-		incomingDataProcess terminate.
-		"If terminate really did the close it will nil the process variable. And therefore the return"
-		incomingDataProcess ifNil: [ ^self ] ].
-		
+		- data process is in very beggining step where it is not able to handle the termination"
+
+	(incomingDataProcess notNil and: [ incomingDataProcess isActive not ])
+		ifTrue: [ "Here the close is performed from the outside of the connection (not under the data process)"
+				incomingDataProcess terminate.
+				"If terminate really did the close it will nil the process variable. And therefore the return"
+				incomingDataProcess ifNil: [ ^ self ] ].
+
 	incomingDataProcess := nil.
 	self closeSocketSafely.
 	remotePeer removeClosedConnection: self
 ]
 
-{ #category : #private }
+{ #category : 'private' }
 BasysConnection >> closeSocketSafely [
 
 	[socket closeAndDestroy] on: Error do: [ ]
 ]
 
-{ #category : #private }
+{ #category : 'private' }
 BasysConnection >> incomingDataLoop [
 
 	[
@@ -102,70 +104,70 @@ BasysConnection >> incomingDataLoop [
 	] on: ConnectionClosed do: [ :err |  ]
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 BasysConnection >> incomingDataProcess [
 	^ incomingDataProcess
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 BasysConnection >> incomingDataProcess: anObject [
 	incomingDataProcess := anObject
 ]
 
-{ #category : #initialization }
+{ #category : 'initialization' }
 BasysConnection >> initialize [
 	super initialize.
 	
 	isBusy := false
 ]
 
-{ #category : #controlling }
+{ #category : 'controlling' }
 BasysConnection >> inputStream [
 	^inputStream ifNil: [ inputStream := network transferInputStreamOn: socket]
 
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 BasysConnection >> isBusy [
 	^ isBusy
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 BasysConnection >> isBusy: anObject [
 	isBusy := anObject
 ]
 
-{ #category : #testing }
+{ #category : 'testing' }
 BasysConnection >> isIdentified [
 	^remotePeer isIdentified
 ]
 
-{ #category : #testing }
+{ #category : 'testing' }
 BasysConnection >> isOpened [
 	^socket notNil
 ]
 
-{ #category : #testing }
+{ #category : 'testing' }
 BasysConnection >> isValid [
 	^self isOpened not or: [socket isConnected]
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 BasysConnection >> localPeerId [
 	^network localPeerId
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 BasysConnection >> network [
 	^ network
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 BasysConnection >> network: anObject [
 	network := anObject
 ]
 
-{ #category : #controlling }
+{ #category : 'controlling' }
 BasysConnection >> open [
 	"First I establish new connection with a server and start incoming data process. 
 	Then I should identify the local peer on server:
@@ -184,12 +186,12 @@ BasysConnection >> open [
 		err pass ]
 ]
 
-{ #category : #controlling }
+{ #category : 'controlling' }
 BasysConnection >> outputStream [
 	^outputStream ifNil: [ outputStream := network transferOutputStreamOn: socket]
 ]
 
-{ #category : #private }
+{ #category : 'private' }
 BasysConnection >> processIncomingObject [
 
 	| receivedObject |
@@ -200,49 +202,49 @@ BasysConnection >> processIncomingObject [
 		forkAt: self processingPriority named: network printString
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 BasysConnection >> processingPriority [
 	^ processingPriority ifNil: [ network processingPriority ]
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 BasysConnection >> processingPriority: anObject [
 	processingPriority := anObject
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 BasysConnection >> remotePeer [
 	^ remotePeer
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 BasysConnection >> remotePeer: anObject [
 	remotePeer := anObject
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 BasysConnection >> remotePeerId [
 	^ remotePeer id
 ]
 
-{ #category : #controlling }
+{ #category : 'controlling' }
 BasysConnection >> sendObject: anObject [
 	self beOpened.
 	
 	network sendObject: anObject by: self
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 BasysConnection >> socket [
 	^ socket
 ]
 
-{ #category : #accessing }
+{ #category : 'accessing' }
 BasysConnection >> socket: anObject [
 	socket := anObject
 ]
 
-{ #category : #private }
+{ #category : 'private' }
 BasysConnection >> startIncomingDataProcess [
 
 	incomingDataProcess := [
